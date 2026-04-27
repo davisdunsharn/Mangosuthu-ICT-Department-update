@@ -1,0 +1,25 @@
+{
+  "name": "mut-ict-portal",
+  "version": "1.0.0",
+  "description": "MUT ICT Department Portal with AI-powered search and chatbot",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "MUT",
+    "ICT",
+    "AI",
+    "Ollama"
+  ],
+  "author": "MUT ICT Department",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2",
+    "groq-sdk": "^1.1.2"
+  }
+}
