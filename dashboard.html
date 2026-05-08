@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUT ICT Dashboard - Services Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth-styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="dashboard-body">
+
+<!-- Dashboard Header -->
+<header class="dashboard-header">
+    <div class="dashboard-header-left">
+        <h1>ICT Services Dashboard</h1>
+        <p class="welcome-message">Welcome, <span id="user-name">User</span>!</p>
+    </div>
+    <div class="dashboard-header-right">
+        <button class="btn-logout" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</header>
+
+<!-- Dashboard Container -->
+<div class="dashboard-container">
+    
+    <!-- Navigation Tabs -->
+    <div class="dashboard-nav">
+        <button class="nav-tab active" onclick="switchTab('overview')">
+            <i class="fas fa-home"></i> Overview
+        </button>
+        <button class="nav-tab" onclick="switchTab('appointment')">
+            <i class="fas fa-calendar-check"></i> Book Appointment
+        </button>
+        <button class="nav-tab" onclick="switchTab('support')">
+            <i class="fas fa-headset"></i> IT Support
+        </button>
+        <button class="nav-tab" onclick="switchTab('enquiry')">
+            <i class="fas fa-question-circle"></i> Course Enquiry
+        </button>
+    </div>
+
+    <!-- Tab Contents -->
+    <div class="dashboard-content">
+        <!-- Overview Tab -->
+        <div id="overview-tab" class="tab-content active">
+            <h2>Welcome to ICT Services</h2>
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>Book Appointment</h3>
+                    <p>Schedule a meeting with ICT staff for consultation or support.</p>
+                    <button class="btn-secondary" onclick="switchTab('appointment')">Go to Service</button>
+                </div>
+                <div class="overview-card">
+                    <i class="fas fa-life-ring"></i>
+                    <h3>IT Support Request</h3>
+                    <p>Get technical assistance for IT-related issues and problems.</p>
+                    <button class="btn-secondary" onclick="switchTab('support')">Go to Service</button>
+                </div>
+                <div class="overview-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h3>Course Enquiry</h3>
+                    <p>Ask questions about ICT courses and academic programmes.</p>
+                    <button class="btn-secondary" onclick="switchTab('enquiry')">Go to Service</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Appointment Tab -->
+        <div id="appointment-tab" class="tab-content">
+            <h2>Book an Appointment</h2>
+            <form id="appointment-form" class="service-form" onsubmit="handleAppointmentSubmit(event)">
+                <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="appt-email">Your Email *</label>
+                                            <input type="email" id="appt-email" required placeholder="Enter your email">
+                                            <span class="error-message" id="appt-email-error"></span>
+                                        </div>
+                    <div class="form-group">
+                        <label for="appt-date">Preferred Date *</label>
+                        <input type="date" id="appt-date" required>
+                        <span class="error-message" id="appt-date-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="appt-time">Preferred Time *</label>
+                        <input type="time" id="appt-time" required>
+                        <span class="error-message" id="appt-time-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="appt-department">Department/Service *</label>
+                    <select id="appt-department" required>
+                        <option value="">Select a department</option>
+                        <option value="software-dev">Software Development Support</option>
+                        <option value="networking">Networking Lab</option>
+                        <option value="cybersecurity">Cybersecurity Consultation</option>
+                        <option value="general">General ICT Services</option>
+                    </select>
+                    <span class="error-message" id="appt-department-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="appt-topic">Topic/Reason *</label>
+                    <textarea id="appt-topic" placeholder="Describe your appointment request" rows="4" required></textarea>
+                    <span class="error-message" id="appt-topic-error"></span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Book Appointment</button>
+                    <button type="reset" class="btn-secondary">Clear Form</button>
+                </div>
+            </form>
+            <div class="form-message" id="appt-message"></div>
+        </div>
+
+        <!-- IT Support Tab -->
+        <div id="support-tab" class="tab-content">
+            <h2>IT Support Request</h2>
+            <form id="support-form" class="service-form" onsubmit="handleSupportSubmit(event)">
+                <div class="form-group">
+                    <label for="support-issue-type">Issue Type *</label>
+                    <select id="support-issue-type" required>
+                        <option value="">Select issue type</option>
+                        <option value="hardware">Hardware Problem</option>
+                        <option value="software">Software Issue</option>
+                        <option value="network">Network/Connectivity</option>
+                        <option value="login">Login/Access Problem</option>
+                        <option value="email">Email/Communication</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <span class="error-message" id="support-issue-type-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="support-priority">Priority Level *</label>
+                    <select id="support-priority" required>
+                        <option value="">Select priority</option>
+                        <option value="critical">Critical - System Down</option>
+                        <option value="high">High - Major Impact</option>
+                        <option value="medium">Medium - Normal Impact</option>
+                        <option value="low">Low - Minor Issue</option>
+                    </select>
+                    <span class="error-message" id="support-priority-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="support-description">Issue Description *</label>
+                    <textarea id="support-description" placeholder="Describe your issue in detail..." rows="5" required></textarea>
+                    <span class="error-message" id="support-description-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="support-device">Device/System Affected *</label>
+                    <input type="text" id="support-device" placeholder="e.g., Laptop, Desktop, Lab Computer" required>
+                    <span class="error-message" id="support-device-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Attach File or Screenshot (Optional)</label>
+                    <div id="support-attachments" class="attachments-list"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Submit Support Request</button>
+                    <button type="reset" class="btn-secondary">Clear Form</button>
+                    <div class="upload-container">
+                        <button type="button" class="btn-upload" onclick="toggleUploadMenu('support-upload-menu')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <div id="support-upload-menu" class="upload-menu hidden">
+                            <button type="button" class="upload-option" onclick="triggerFileUpload('support-file-input', 'file')">
+                                <i class="fas fa-file"></i> Upload file
+                            </button>
+                            <button type="button" class="upload-option" onclick="triggerFileUpload('support-photo-input', 'photo')">
+                                <i class="fas fa-image"></i> Upload photo
+                            </button>
+                            <button type="button" class="upload-option" onclick="captureScreenshot('support')">
+                                <i class="fas fa-screenshot"></i> Take screenshot
+                            </button>
+                        </div>
+                    </div>
+                    <input type="file" id="support-file-input" class="hidden-file-input" accept="*" onchange="handleFileUpload(event, 'support')">
+                    <input type="file" id="support-photo-input" class="hidden-file-input" accept="image/*" onchange="handleFileUpload(event, 'support')">
+                </div>
+            </form>
+            <div class="form-message" id="support-message"></div>
+        </div>
+
+        <!-- Course Enquiry Tab -->
+        <div id="enquiry-tab" class="tab-content">
+            <h2>Course Enquiry</h2>
+            <form id="enquiry-form" class="service-form" onsubmit="handleEnquirySubmit(event)">
+                <div class="form-group">
+                    <label for="enquiry-programme">Programme of Interest *</label>
+                    <select id="enquiry-programme" required>
+                        <option value="">Select a programme</option>
+                        <option value="diploma-it">Diploma in Information Technology</option>
+                        <option value="diploma-it-ecp">Diploma in IT (Extended/ECP)</option>
+                        <option value="advanced-diploma">Advanced Diploma in ICT: Applications Development</option>
+                        <option value="ecp-certificate">Extended Curriculum Programme (ECP) Certificate</option>
+                    </select>
+                    <span class="error-message" id="enquiry-programme-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="enquiry-question">Your Question *</label>
+                    <textarea id="enquiry-question" placeholder="What would you like to know about this programme?" rows="5" required></textarea>
+                    <span class="error-message" id="enquiry-question-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="enquiry-background">Your Academic Background</label>
+                    <select id="enquiry-background">
+                        <option value="">Select your background</option>
+                        <option value="high-school">High School Graduate</option>
+                        <option value="other-diploma">Other Diploma</option>
+                        <option value="degree">Bachelor's Degree</option>
+                        <option value="working">Working Professional</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="enquiry-contact" checked>
+                        I would like the ICT department to contact me
+                    </label>
+                </div>
+
+                <div id="enquiry-attachments" class="attachments-list"></div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Submit Enquiry</button>
+                    <button type="reset" class="btn-secondary">Clear Form</button>
+                </div>
+            </form>
+            <div class="form-message" id="enquiry-message"></div>
+        </div>
+    </div>
+
+    <!-- Back to Home -->
+    <div class="dashboard-footer">
+        <a href="index.html" class="btn-tertiary">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/script.js"></script>
+<script>
+    // Check if user is logged in on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!isUserLoggedIn()) {
+            window.location.href = 'auth.html';
+        }
+        loadDashboardData();
+    });
+</script>
+</body>
+</html>

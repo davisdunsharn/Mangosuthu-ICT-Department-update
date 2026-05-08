@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUT ICT - Secure Authentication</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth-styles.css">
+</head>
+<body class="auth-body">
+
+<!-- Back to Home Button -->
+<a href="index.html" class="back-to-home">
+    <i class="fas fa-arrow-left"></i> Back to Home
+</a>
+
+<!-- Authentication Container -->
+<div class="auth-container">
+    <!-- Left Section - Branding -->
+    <div class="auth-left">
+        <div class="auth-logo">
+            <img src="https://sagea.org.za/wp-content/uploads/2023/06/MUT.png" alt="MUT Logo">
+        </div>
+        <h1>MUT ICT Services Portal</h1>
+        <p>Access secure ICT services and support</p>
+        <div class="auth-benefits">
+            <div class="benefit">
+                <i class="fas fa-check-circle"></i>
+                <span>Book Appointments</span>
+            </div>
+            <div class="benefit">
+                <i class="fas fa-check-circle"></i>
+                <span>IT Support Requests</span>
+            </div>
+            <div class="benefit">
+                <i class="fas fa-check-circle"></i>
+                <span>Course Enquiries</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Section - Auth Forms -->
+    <div class="auth-right">
+        <!-- Login Form -->
+        <div id="login-form" class="auth-form active-form">
+            <h2>Welcome Back</h2>
+            <p class="form-subtitle">Sign in to your account</p>
+            
+            <form id="login-container" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="login-email" 
+                        placeholder="Enter your email" 
+                        required
+                    >
+                    <span class="error-message" id="login-email-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="password-group">
+                        <input 
+                            type="password" 
+                            id="login-password" 
+                            placeholder="Enter your password" 
+                            required
+                        >
+                        <button type="button" class="toggle-password" onclick="toggleLoginPassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="error-message" id="login-password-error"></span>
+                </div>
+
+                <div class="form-message" id="login-message"></div>
+
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+
+            <div class="form-footer">
+                <p>Don't have an account? 
+                    <a href="#" onclick="toggleForms()">Create one</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div id="register-form" class="auth-form">
+            <h2>Create Account</h2>
+            <p class="form-subtitle">Join the ICT Services Portal</p>
+            
+            <form id="register-container" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <input 
+                        type="text" 
+                        id="register-name" 
+                        placeholder="Enter your full name" 
+                        required
+                    >
+                    <span class="error-message" id="register-name-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="register-email" 
+                        placeholder="Enter your email" 
+                        required
+                    >
+                    <span class="error-message" id="register-email-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-studentid">Student ID (Optional)</label>
+                    <input 
+                        type="text" 
+                        id="register-studentid" 
+                        placeholder="Enter your student ID" 
+                    >
+                    <span class="error-message" id="register-studentid-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <div class="password-group">
+                        <input 
+                            type="password" 
+                            id="register-password" 
+                            placeholder="Create a strong password" 
+                            required
+                        >
+                        <button type="button" class="toggle-password" onclick="toggleRegisterPassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="error-message" id="register-password-error"></span>
+                    <div class="password-strength" id="password-strength"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-confirm-password">Confirm Password</label>
+                    <div class="password-group">
+                        <input 
+                            type="password" 
+                            id="register-confirm-password" 
+                            placeholder="Confirm your password" 
+                            required
+                        >
+                        <button type="button" class="toggle-password" onclick="toggleConfirmPassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="error-message" id="confirm-password-error"></span>
+                </div>
+
+                <div class="form-message" id="register-message"></div>
+
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+
+            <div class="form-footer">
+                <p>Already have an account? 
+                    <a href="#" onclick="toggleForms()">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+</body>
+</html>

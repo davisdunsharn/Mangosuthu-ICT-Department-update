@@ -1,4 +1,26 @@
 // ===== js/script.js =====
+const SCRIPT_BACKEND_API_URL = 'http://localhost:3000';
+
+function getScriptBackendApiBaseUrl() {
+    if (window.location.protocol === 'file:') {
+        return SCRIPT_BACKEND_API_URL;
+    }
+
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return window.location.port === '3000' ? '' : SCRIPT_BACKEND_API_URL;
+    }
+
+    return '';
+}
+
+function getScriptCurrentUserEmail() {
+    try {
+        const session = JSON.parse(localStorage.getItem('mutIctCurrentUser'));
+        return session?.email || '';
+    } catch (err) {
+        return '';
+    }
+}
 
 // Cookies Banner
 // Show cookie banner only once per device using localStorage
@@ -14,6 +36,10 @@ function declineCookies() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    // Image analysis support is not enabled on this page.
+    // The dashboard upload feature is handled separately through IT support.
+
     var cookiesBanner = document.getElementById("cookies-banner");
     if (cookiesBanner) {
         var accepted = localStorage.getItem("cookiesAccepted");
@@ -173,16 +199,19 @@ document.addEventListener("DOMContentLoaded", function () {
         if (screenName === "menu") {
             menuScreen.style.display = "flex";
             chatTitle.textContent = "ICT Virtual Assistant";
-            backBtn.style.display = "none";
+            backBtn.classList.remove("back-btn-visible");
+            backBtn.classList.add("back-btn-hidden");
         } else if (screenName === "conversations") {
             conversationsScreen.style.display = "flex";
             chatTitle.textContent = "Conversations";
-            backBtn.style.display = "block";
+            backBtn.classList.remove("back-btn-hidden");
+            backBtn.classList.add("back-btn-visible");
             populateConversationsList();
         } else if (screenName === "chat") {
             chatScreen.style.display = "flex";
             chatTitle.textContent = "Chat";
-            backBtn.style.display = "block";
+            backBtn.classList.remove("back-btn-hidden");
+            backBtn.classList.add("back-btn-visible");
         }
         currentScreen = screenName;
     }
@@ -198,7 +227,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // Add "Start New Conversation" button
         const newBtn = document.createElement("div");
         newBtn.className = "new-conversation-btn";
-        newBtn.textContent = "✨ Start New Conversation";
+        newBtn.innerHTML = "✨ Start New Conversation";
         newBtn.addEventListener("click", () => {
             startNewChat();
         });
@@ -215,26 +244,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 ? currentSessionData.messages[currentSessionData.messages.length - 1].text.substring(0, 30) + "..."
                 : "No messages yet";
 
-            // SECURITY FIX: use DOM methods instead of innerHTML with user data
-            const avatar = document.createElement("div");
-            avatar.className = "conversation-avatar";
-            avatar.textContent = "📌";
-            const info = document.createElement("div");
-            info.className = "conversation-info";
-            const titleEl = document.createElement("div");
-            titleEl.className = "conversation-title";
-            titleEl.textContent = "Current Session";
-            const dateEl = document.createElement("div");
-            dateEl.className = "conversation-date";
-            dateEl.textContent = date + " • " + preview;
-            const statusEl = document.createElement("div");
-            statusEl.className = "conversation-status " + (isExpired ? "timeout" : "active");
-            statusEl.textContent = isExpired ? "Expired" : "Active";
-            info.appendChild(titleEl);
-            info.appendChild(dateEl);
-            item.appendChild(avatar);
-            item.appendChild(info);
-            item.appendChild(statusEl);
+            item.innerHTML = `
+                <div class="conversation-avatar">📌</div>
+                <div class="conversation-info">
+                    <div class="conversation-title">Current Session</div>
+                    <div class="conversation-date">${date} • ${preview}</div>
+                </div>
+                <div class="conversation-status ${isExpired ? 'timeout' : 'active'}">
+                    ${isExpired ? 'Expired' : 'Active'}
+                </div>
+            `;
             
             if (!isExpired) {
                 item.addEventListener("click", () => {
@@ -257,22 +276,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     ? session.messages[0].text.substring(0, 30) + "..."
                     : "No messages";
 
-                // SECURITY FIX: use DOM methods instead of innerHTML with user data
-                const avatar2 = document.createElement("div");
-                avatar2.className = "conversation-avatar";
-                avatar2.textContent = String(index + 1);
-                const info2 = document.createElement("div");
-                info2.className = "conversation-info";
-                const titleEl2 = document.createElement("div");
-                titleEl2.className = "conversation-title";
-                titleEl2.textContent = "Conversation " + (index + 1);
-                const dateEl2 = document.createElement("div");
-                dateEl2.className = "conversation-date";
-                dateEl2.textContent = date + " • " + preview;
-                info2.appendChild(titleEl2);
-                info2.appendChild(dateEl2);
-                item.appendChild(avatar2);
-                item.appendChild(info2);
+                item.innerHTML = `
+                    <div class="conversation-avatar">${index + 1}</div>
+                    <div class="conversation-info">
+                        <div class="conversation-title">Conversation ${index + 1}</div>
+                        <div class="conversation-date">${date} • ${preview}</div>
+                    </div>
+                `;
                 
                 item.addEventListener("click", () => {
                     currentSession = session;
@@ -290,7 +300,7 @@ document.addEventListener("DOMContentLoaded", function () {
         sessionExpired = false;
 
         if (!currentSession || currentSession.messages.length === 0) {
-            addMessage("👋 Hello! Welcome to MUT ICT. How can I assist you today?", "bot-message", false);
+            addMessage("Hi, I'm Nino! 👋 I'm your ICT Virtual Assistant. How can I help you today?", "bot-message", false);
             return;
         }
 
@@ -325,7 +335,28 @@ document.addEventListener("DOMContentLoaded", function () {
         div.textContent = text;
 
         chatBody.appendChild(div);
+        
+        // Force scroll to bottom - multiple approaches for reliability
+        // Approach 1: Immediate scroll
         chatBody.scrollTop = chatBody.scrollHeight;
+        
+        // Approach 2: requestAnimationFrame for smooth scroll
+        requestAnimationFrame(() => {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        });
+        
+        // Approach 3: Multiple setTimeout to ensure scroll completes
+        setTimeout(() => {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }, 0);
+        
+        setTimeout(() => {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }, 50);
+        
+        setTimeout(() => {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }, 150);
     }
 
     // ===== Send Message =====
@@ -349,6 +380,18 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             addMessage(reply, "bot-message", false);
             ChatbotSessionManager.saveMessage(currentSession.id, reply, "bot");
+            
+            // Ensure final scroll after bot reply is added - aggressive scrolling
+            chatBody.scrollTop = chatBody.scrollHeight;
+            setTimeout(() => {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 50);
+            setTimeout(() => {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 150);
+            setTimeout(() => {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 300);
         } catch (error) {
             console.error("Error:", error);
             const lastMessage = chatBody.lastChild;
@@ -358,13 +401,18 @@ document.addEventListener("DOMContentLoaded", function () {
             const errorMsg = "❌ Sorry, I couldn't process that. Please try again shortly.";
             addMessage(errorMsg, "bot-message");
             ChatbotSessionManager.saveMessage(currentSession.id, errorMsg, "bot");
+            
+            // Scroll to bottom on error
+            setTimeout(() => {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 100);
         }
     }
 
     // ===== AI Bot Logic =====
     async function getBotReplyAI(userMessage) {
         try {
-            const response = await fetch("http://localhost:3000/api/chat", {
+            const response = await fetch(`${getScriptBackendApiBaseUrl()}/api/chat`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -372,6 +420,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 body: JSON.stringify({
                     message: userMessage,
                     sessionId: currentSession.id,
+                    email: getScriptCurrentUserEmail(),
                 }),
             });
 
@@ -388,56 +437,67 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ===== Event Listeners =====
-    toggle.addEventListener("click", () => {
-        if (chatbot.style.display === "none" || !chatbot.style.display) {
-            chatbot.style.display = "flex";
-            showScreen("menu");
-        } else {
+    if (toggle && chatbot && closeChat && backBtn) {
+        toggle.addEventListener("click", () => {
+            if (chatbot.style.display === "none" || !chatbot.style.display) {
+                chatbot.style.display = "flex";
+                showScreen("menu");
+            } else {
+                chatbot.style.display = "none";
+            }
+        });
+
+        closeChat.addEventListener("click", () => {
             chatbot.style.display = "none";
+        });
+
+        backBtn.addEventListener("click", () => {
+            if (currentScreen === "chat") {
+                showScreen("menu");
+            } else if (currentScreen === "conversations") {
+                showScreen("menu");
+            }
+        });
+
+        // Menu options
+        const optionNewChat = document.getElementById("option-new-chat");
+        if (optionNewChat) {
+            optionNewChat.addEventListener("click", startNewChat);
         }
-    });
-
-    closeChat.addEventListener("click", () => {
-        chatbot.style.display = "none";
-    });
-
-    backBtn.addEventListener("click", () => {
-        if (currentScreen === "chat") {
-            showScreen("menu");
-        } else if (currentScreen === "conversations") {
-            showScreen("menu");
+        
+        const optionContinueChat = document.getElementById("option-continue-chat");
+        if (optionContinueChat) {
+            optionContinueChat.addEventListener("click", () => {
+                const currentSessionData = JSON.parse(localStorage.getItem(ChatbotSessionManager.CURRENT_SESSION_KEY));
+                if (currentSessionData && !checkSessionExpiration(currentSessionData)) {
+                    // Session is still valid - continue it
+                    currentSession = JSON.parse(JSON.stringify(currentSessionData)); // Deep copy
+                    loadChatMessages();
+                    showScreen("chat");
+                    userInput.focus();
+                } else {
+                    // Session expired or doesn't exist - start new one
+                    startNewChat();
+                }
+            });
         }
-    });
 
-    // Menu options
-    document.getElementById("option-new-chat").addEventListener("click", startNewChat);
-    
-    document.getElementById("option-continue-chat").addEventListener("click", () => {
-        const currentSessionData = JSON.parse(localStorage.getItem(ChatbotSessionManager.CURRENT_SESSION_KEY));
-        if (currentSessionData && !checkSessionExpiration(currentSessionData)) {
-            // Session is still valid - continue it
-            currentSession = JSON.parse(JSON.stringify(currentSessionData)); // Deep copy
-            loadChatMessages();
-            showScreen("chat");
-            userInput.focus();
-        } else {
-            // Session expired or doesn't exist - start new one
-            startNewChat();
+        const optionPastChats = document.getElementById("option-past-chats");
+        if (optionPastChats) {
+            optionPastChats.addEventListener("click", () => {
+                showScreen("conversations");
+            });
         }
-    });
 
-    document.getElementById("option-past-chats").addEventListener("click", () => {
-        showScreen("conversations");
-    });
+        sendBtn.addEventListener("click", sendMessage);
 
-    sendBtn.addEventListener("click", sendMessage);
-
-    userInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            sendMessage();
-        }
-    });
+        userInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    }
 
 });
 
@@ -729,17 +789,19 @@ if (scrollTrack) {
 document.addEventListener("DOMContentLoaded", function() {
     const backToTop = document.getElementById('back-to-top');
 
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 200) {
-            backToTop.style.display = 'flex';
-        } else {
-            backToTop.style.display = 'none';
-        }
-    });
+    if (backToTop) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 200) {
+                backToTop.style.display = 'flex';
+            } else {
+                backToTop.style.display = 'none';
+            }
+        });
 
-    backToTop.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
 });
 
 // Toggle search box
@@ -767,26 +829,24 @@ const ictSearchTopics = [
 
 // Get AI-powered search suggestions
 async function getSearchSuggestions(query) {
-    if (!query || query.length < 2) {
+    const trimmedQuery = (query || '').trim();
+    if (!trimmedQuery) {
         searchSuggestions.classList.remove('active');
         return;
     }
 
-    searchSuggestions.innerHTML = '<div class="search-suggestion-loading"><i class="fas fa-spinner"></i> Finding suggestions...</div>';
-    searchSuggestions.classList.add('active');
+    const lowerQuery = trimmedQuery.toLowerCase();
+    const localSuggestions = ictSearchTopics.filter(topic =>
+        topic.toLowerCase().includes(lowerQuery)
+    );
 
-    try {
-        const response = await fetch(`http://localhost:3000/api/search?q=${encodeURIComponent(query)}`);
-        const data = await response.json();
-        displaySuggestions(data.suggestions || []);
-    } catch (error) {
-        console.error('Suggestion error:', error);
-        // Fallback to local filtering
-        const localSuggestions = ictSearchTopics.filter(topic =>
-            topic.toLowerCase().includes(query.toLowerCase())
-        ).slice(0, 5);
-        displaySuggestions(localSuggestions);
+    const suggestions = [];
+    if (!localSuggestions.some(topic => topic.toLowerCase() === lowerQuery)) {
+        suggestions.push(trimmedQuery);
     }
+    suggestions.push(...localSuggestions.slice(0, 5 - suggestions.length));
+
+    displaySuggestions(suggestions.slice(0, 5));
 }
 
 function displaySuggestions(suggestions) {
@@ -795,29 +855,23 @@ function displaySuggestions(suggestions) {
         return;
     }
 
-    // SECURITY FIX: Build DOM nodes instead of innerHTML to prevent XSS from suggestion text
-    searchSuggestions.innerHTML = '';
-    suggestions.forEach(suggestion => {
-        const item = document.createElement('div');
-        item.className = 'search-suggestion-item';
-        item.dataset.query = suggestion;
-
-        const icon = document.createElement('i');
-        icon.className = 'fas fa-search';
-
-        const span = document.createElement('span');
-        span.textContent = suggestion;
-
-        item.appendChild(icon);
-        item.appendChild(span);
-        item.addEventListener('click', () => {
-            searchInput.value = suggestion;
-            performSearch(suggestion);
-        });
-        searchSuggestions.appendChild(item);
-    });
+    searchSuggestions.innerHTML = suggestions
+        .map(suggestion => `
+            <div class="search-suggestion-item" data-query="${suggestion}">
+                <i class="fas fa-search"></i>
+                <span>${suggestion}</span>
+            </div>
+        `)
+        .join('');
 
     searchSuggestions.classList.add('active');
+
+    document.querySelectorAll('.search-suggestion-item').forEach(item => {
+        item.addEventListener('click', () => {
+            searchInput.value = item.dataset.query;
+            performSearch(item.dataset.query);
+        });
+    });
 }
 
 // Perform search
@@ -868,4 +922,165 @@ if (searchToggle && searchBox && searchInput && searchBtn && searchSuggestions) 
             performSearch();
         }
     });
+}
+
+// ===== FILE UPLOAD FUNCTIONALITY =====
+
+// Store uploaded files for each form
+const uploadedFiles = {
+    support: [],
+    enquiry: []
+};
+
+// Toggle upload menu visibility
+function toggleUploadMenu(menuId) {
+    const menu = document.getElementById(menuId);
+    if (menu) {
+        menu.classList.toggle('hidden');
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', function closeMenu(e) {
+            if (!menu.contains(e.target) && !e.target.closest('.btn-upload')) {
+                menu.classList.add('hidden');
+                document.removeEventListener('click', closeMenu);
+            }
+        });
+    }
+}
+
+// Trigger file input click
+function triggerFileUpload(inputId, type) {
+    const input = document.getElementById(inputId);
+    if (input) {
+        input.click();
+    }
+}
+
+// Handle file upload and display attachment
+function handleFileUpload(event, formType) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Validate file size (max 10MB)
+    const maxSize = 10 * 1024 * 1024;
+    if (file.size > maxSize) {
+        alert('File size exceeds 10MB limit. Please choose a smaller file.');
+        return;
+    }
+
+    // Store file reference
+    uploadedFiles[formType].push(file);
+
+    // Create attachment display item
+    const attachmentsList = document.getElementById(`${formType}-attachments`);
+    if (attachmentsList) {
+        const attachmentItem = document.createElement('div');
+        attachmentItem.className = 'attachment-item';
+        attachmentItem.innerHTML = `
+            <i class="fas fa-${getFileIcon(file.type)}"></i>
+            <span>${file.name}</span>
+            <button type="button" class="attachment-remove" onclick="removeAttachment('${formType}', '${file.name}')">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        attachmentsList.appendChild(attachmentItem);
+    }
+
+    // Close upload menu
+    const menuId = `${formType}-upload-menu`;
+    const menu = document.getElementById(menuId);
+    if (menu) {
+        menu.classList.add('hidden');
+    }
+
+    // Reset file input
+    event.target.value = '';
+}
+
+// Remove attachment
+function removeAttachment(formType, fileName) {
+    // Remove file from uploaded files array
+    uploadedFiles[formType] = uploadedFiles[formType].filter(f => f.name !== fileName);
+
+    // Remove display item
+    const attachmentsList = document.getElementById(`${formType}-attachments`);
+    if (attachmentsList) {
+        const items = attachmentsList.querySelectorAll('.attachment-item');
+        items.forEach(item => {
+            if (item.textContent.includes(fileName)) {
+                item.remove();
+            }
+        });
+    }
+}
+
+// Get appropriate file icon based on type
+function getFileIcon(fileType) {
+    if (fileType.startsWith('image/')) return 'image';
+    if (fileType.includes('pdf')) return 'file-pdf';
+    if (fileType.includes('word') || fileType.includes('document')) return 'file-word';
+    if (fileType.includes('spreadsheet') || fileType.includes('excel')) return 'file-excel';
+    return 'file';
+}
+
+// Capture screenshot using html2canvas
+function captureScreenshot(formType) {
+    // Check if html2canvas is available
+    if (typeof html2canvas === 'undefined') {
+        alert('Loading screenshot tool... Please try again in a moment.');
+        loadHtml2Canvas();
+        return;
+    }
+
+    // Hide modals/overlays temporarily
+    const uploadMenu = document.getElementById(`${formType}-upload-menu`);
+    if (uploadMenu) {
+        uploadMenu.classList.add('hidden');
+    }
+
+    // Capture screenshot
+    html2canvas(document.body, {
+        allowTaint: true,
+        useCORS: true,
+        backgroundColor: '#ffffff'
+    }).then(canvas => {
+        // Convert canvas to blob
+        canvas.toBlob(blob => {
+            // Create file from blob
+            const fileName = `screenshot-${Date.now()}.png`;
+            const file = new File([blob], fileName, { type: 'image/png' });
+
+            // Store file
+            uploadedFiles[formType].push(file);
+
+            // Display attachment
+            const attachmentsList = document.getElementById(`${formType}-attachments`);
+            if (attachmentsList) {
+                const attachmentItem = document.createElement('div');
+                attachmentItem.className = 'attachment-item';
+                attachmentItem.innerHTML = `
+                    <i class="fas fa-image"></i>
+                    <span>${fileName}</span>
+                    <button type="button" class="attachment-remove" onclick="removeAttachment('${formType}', '${fileName}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                attachmentsList.appendChild(attachmentItem);
+            }
+
+            alert('Screenshot captured successfully!');
+        }, 'image/png', 0.95);
+    }).catch(err => {
+        alert('Failed to capture screenshot. Please try uploading a file instead.');
+        console.error('Screenshot error:', err);
+    });
+}
+
+// Load html2canvas library
+function loadHtml2Canvas() {
+    if (typeof html2canvas === 'undefined') {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+        document.head.appendChild(script);
+    }
 }
